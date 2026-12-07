@@ -21,6 +21,7 @@ describe('config', () => {
       readonly discordGuildId: string;
       readonly logLevel: LogLevel;
       readonly nodeEnv: NodeEnv;
+      readonly shutdownTimeoutMs: number;
     }>();
   });
 
@@ -41,6 +42,7 @@ describe('config', () => {
       discordGuildId: 'test-guild',
       logLevel: 'INFO',
       nodeEnv: 'development',
+      shutdownTimeoutMs: 5000,
     });
   });
 
@@ -50,17 +52,17 @@ describe('config', () => {
         discordToken: 'test-token',
         discordGuildId: 'test-guild',
         nodeEnv: 'staging',
-      }),
+      })
     ).toThrow();
   });
 
   it('rejects missing or empty credentials', () => {
     expect(() =>
-      configSchema.parse({ discordGuildId: 'test-guild' }),
+      configSchema.parse({ discordGuildId: 'test-guild' })
     ).toThrow();
     expect(() => configSchema.parse({ discordToken: 'test-token' })).toThrow();
     expect(() =>
-      configSchema.parse({ discordToken: '', discordGuildId: 'test-guild' }),
+      configSchema.parse({ discordToken: '', discordGuildId: 'test-guild' })
     ).toThrow();
   });
 
@@ -70,8 +72,23 @@ describe('config', () => {
         discordToken: 'test-token',
         discordGuildId: 'test-guild',
         logLevel: 'VERBOSE',
-      }),
+      })
     ).toThrow();
+  });
+
+  it('defaults the shutdown timeout to 5000ms', () => {
+    const config = configSchema.parse({
+      discordToken: 'test-token',
+      discordGuildId: 'test-guild',
+    });
+
+    expect(config).toEqual({
+      discordToken: 'test-token',
+      discordGuildId: 'test-guild',
+      logLevel: 'INFO',
+      nodeEnv: 'development',
+      shutdownTimeoutMs: 5000,
+    });
   });
 });
 
@@ -83,12 +100,14 @@ describe('parseConfig', () => {
         DISCORD_GUILD_ID: 'test-guild',
         LOG_LEVEL: 'DEBUG',
         NODE_ENV: 'production',
-      }),
+        SHUTDOWN_TIMEOUT_MS: '10000',
+      })
     ).toEqual({
       discordToken: 'test-token',
       discordGuildId: 'test-guild',
       logLevel: 'DEBUG',
       nodeEnv: 'production',
+      shutdownTimeoutMs: 10000,
     });
   });
 
@@ -97,12 +116,13 @@ describe('parseConfig', () => {
       parseConfig({
         DISCORD_TOKEN: 'test-token',
         DISCORD_GUILD_ID: 'test-guild',
-      }),
+      })
     ).toEqual({
       discordToken: 'test-token',
       discordGuildId: 'test-guild',
       logLevel: 'INFO',
       nodeEnv: 'development',
+      shutdownTimeoutMs: 5000,
     });
   });
 

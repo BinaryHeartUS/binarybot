@@ -21,6 +21,7 @@ export interface AppConfig {
   readonly discordGuildId: string;
   readonly logLevel: LogLevel;
   readonly nodeEnv: NodeEnv;
+  readonly shutdownTimeoutMs: number;
 }
 
 export const configSchema = z.object({
@@ -28,6 +29,7 @@ export const configSchema = z.object({
   discordGuildId: z.string().min(1),
   logLevel: logLevelSchema.default('INFO'),
   nodeEnv: nodeEnvSchema.default('development'),
+  shutdownTimeoutMs: z.number().default(5000),
 }) satisfies z.ZodType<AppConfig>;
 
 /**
@@ -42,4 +44,5 @@ export const parseConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig =>
     discordGuildId: env.DISCORD_GUILD_ID,
     logLevel: env.LOG_LEVEL,
     nodeEnv: env.NODE_ENV,
+    shutdownTimeoutMs: env.SHUTDOWN_TIMEOUT_MS,
   });
