@@ -4,6 +4,8 @@
 
 - `README.md` describes the **target** architecture; parts are still aspirational.
   Trust `package.json`, `tsconfig*.json`, CI, and source over its status section.
+  Its boot/shutdown order (health server before login, force-exit timer) is the
+  target, not the current flow.
 - Implemented: Zod config, pino logger, `HealthState`/`HealthRegistry`,
   `ServiceRegistry`, and `Bot`/`BotClient` startup and shutdown.
 - Not implemented: the health HTTP server (`/healthz`, `/readyz`), scheduling
@@ -44,10 +46,17 @@ Intended dependency direction: `apps/bot` → `services/*` → `packages/core`.
 the service packages have no workspace dependencies yet.
 
 - Entry point is `apps/bot/src/index.ts`: `parseConfig()` → `new Bot(config)` →
-  `start()`.
+  `await start()`. `Bot.stop()` is never called from production code and there
+  is no signal handling — do not assume shutdown runs on process exit.
 - `Bot` (`apps/bot/src/bot.ts`) owns the logger, client, `HealthRegistry`, and
   `ServiceRegistry`. `BotClient` is deliberately a thin discord.js adapter
   holding only config/logger; do not move registry wiring back into it.
+  `BotClient` defaults to `intents: []` and `Bot` passes no options, so any
+  feature needing gateway intents must change that intentionally.
+- No production code registers a service today (only tests do); the `Bot`
+  constructor creates an empty `ServiceRegistry`. Wiring a service means
+  `bot.services.register(...)`, which also registers its health under
+  `service.name` — a service named `client` will throw.
 - `Bot.start()` logs in and registers a one-time `clientReady` handler that
   marks the `client` component ready and calls `services.startAll()` without
   awaiting it. `Bot.stop()` runs `stopAll()`, then `health.markAllNotReady()`,
@@ -68,7 +77,11 @@ the service packages have no workspace dependencies yet.
   `startAll()`/`stopAll()` isolate and log failures. `#running` is its only
   lifecycle state.
 - `parseConfig` reads `DISCORD_TOKEN` and `DISCORD_GUILD_ID` (required);
-  `NODE_ENV` defaults to `development`, `LOG_LEVEL` to `INFO`.
+  `NODE_ENV` defaults to `development`, `LOG_LEVEL` to `INFO`. Enum values are
+  case-sensitive with no normalization (`LOG_LEVEL` uppercase, `NODE_ENV`
+  lowercase), and unknown env vars are ignored. Adding an env var means
+  touching all three places in `config.ts`: schema, `AppConfig`, and the
+  `parseConfig` mapping.
 
 ## Layout and build wiring
 
@@ -81,8 +94,10 @@ the service packages have no workspace dependencies yet.
   passes. Builds use the workspace link, not the root `paths` alias.
 - Vitest does not read tsconfig paths; `vitest.config.ts` aliases
   `@binarybot/core` to `packages/core/src/index.ts`.
-- Tests are colocated as `src/*.test.ts`, run in the `node` environment, and must
-  mock Discord objects. `dist/` is ignored build output; do not edit or commit it.
+- Tests are colocated as `src/*.test.ts` and run in the `node` environment.
+  Follow `bot.test.ts`: use a `{ nodeEnv: 'test', logLevel: 'SILENT' }` config,
+  `vi.spyOn` on `login`/`destroy`, and emit `clientReady` manually rather than
+  hitting the network. `dist/` is ignored build output; do not edit or commit it.
 
 ## Conventions and gotchas
 
@@ -92,10 +107,10 @@ the service packages have no workspace dependencies yet.
   warning.
 - ESLint enforces single quotes, a final newline, no trailing whitespace, and no
   unused variables.
-- discord.js is installed at 14.27.0, which uses `clientReady`; `ready` is
-  deprecated.
-- `pino-pretty` is a root dev dependency enabled by `createLogger` only when
-  `NODE_ENV=development`. Do not enable it in tests or production.
+- Use `Events.ClientReady` with discord.js; the `ready` event is deprecated.
+- `pino-pretty` is a root dev dependency enabled by `createLogger` only when no
+  destination stream is supplied and `NODE_ENV=development`. Do not enable it
+  in tests or production.
 - Never log tokens or point a local `.env` at the production token.
 - `.devcontainer/mine/` is local-only and excluded via `.git/info/exclude`.
   Never commit it.
