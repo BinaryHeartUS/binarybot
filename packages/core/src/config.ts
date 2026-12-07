@@ -44,5 +44,7 @@ export const parseConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig =>
     discordGuildId: env.DISCORD_GUILD_ID,
     logLevel: env.LOG_LEVEL,
     nodeEnv: env.NODE_ENV,
-    shutdownTimeoutMs: env.SHUTDOWN_TIMEOUT_MS,
+    shutdownTimeoutMs: env.SHUTDOWN_TIMEOUT_MS
+      ? parseInt(env.SHUTDOWN_TIMEOUT_MS, 10)
+      : undefined,
   });
