@@ -9,7 +9,8 @@
     "test": "vitest run",
     "build": "pnpm -r build",
     "dev": "tsx watch --env-file-if-exists=./.env apps/bot/src/index.ts",
-    "clean": "rm -rf apps/*/dist packages/*/dist services/*/dist coverage"
+    "clean": "rm -rf apps/*/dist packages/*/dist services/*/dist coverage",
+    "ci": "act --rm push"
   },
   "devDependencies": {
     "@types/node": "^20.11.17",
