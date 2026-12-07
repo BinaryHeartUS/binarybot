@@ -8,6 +8,7 @@ const config: AppConfig = {
   discordGuildId: 'test-guild',
   logLevel: 'SILENT',
   nodeEnv: 'test',
+  shutdownTimeoutMs: 5000,
 };
 
 describe('BotClient', () => {
