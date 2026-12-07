@@ -8,6 +8,7 @@ const config: AppConfig = {
   discordGuildId: 'test-guild',
   logLevel: 'INFO',
   nodeEnv: 'test',
+  shutdownTimeoutMs: 5000,
 };
 
 const createDestination = (): { destination: Writable; lines: string[] } => {
@@ -29,7 +30,7 @@ describe('createLogger', () => {
 
     logger.info(
       { token: config.discordToken, discordToken: config.discordToken },
-      'test message',
+      'test message'
     );
 
     const output = lines.join('');

@@ -19,6 +19,7 @@ const config: AppConfig = {
   discordGuildId: 'test-guild',
   logLevel: 'SILENT',
   nodeEnv: 'test',
+  shutdownTimeoutMs: 5000,
 };
 
 const logger = createLogger(config);
@@ -43,7 +44,7 @@ class TestService implements Service<TestClient> {
 
   constructor(
     name = 'test-service',
-    private readonly order?: string[],
+    private readonly order?: string[]
   ) {
     this.name = name;
   }
@@ -126,7 +127,7 @@ describe('ServiceRegistry', () => {
     services.register(new TestService('heartbeat'));
 
     expect(() => services.register(new TestService('heartbeat'))).toThrow(
-      'Service "heartbeat" is already registered',
+      'Service "heartbeat" is already registered'
     );
   });
 
@@ -136,7 +137,7 @@ describe('ServiceRegistry', () => {
     const services = new ServiceRegistry<TestClient>(health, contextBase);
 
     expect(() => services.register(new TestService('client'))).toThrow(
-      'Health "client" is already registered',
+      'Health "client" is already registered'
     );
     expect(services.services.has('client')).toBe(false);
   });
@@ -253,10 +254,10 @@ describe('ServiceRegistry', () => {
     const services = createRegistry();
 
     await expect(services.start('missing')).rejects.toThrow(
-      'Service "missing" is not registered',
+      'Service "missing" is not registered'
     );
     await expect(services.stop('missing')).rejects.toThrow(
-      'Service "missing" is not registered',
+      'Service "missing" is not registered'
     );
   });
 
