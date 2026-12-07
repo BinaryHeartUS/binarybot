@@ -21,14 +21,14 @@
 Requires Node 24 and pnpm 12. Run `pnpm install`; local config lives in `.env`
 (copy `.env.example`).
 
-| Command | What it does |
-|---|---|
-| `pnpm typecheck` | One root `tsc --noEmit` over `apps/`, `packages/`, `services/` |
-| `pnpm lint` / `pnpm lint:fix` | ESLint over all `.ts` files |
-| `pnpm test` | Vitest unit tests |
-| `pnpm build` | Recursive per-package build via each `tsconfig.build.json` |
-| `pnpm clean` | Delete `dist/` and `coverage/` |
-| `pnpm dev` | `tsx watch` entry point, loads `.env` if present |
+| Command                       | What it does                                                   |
+| ----------------------------- | -------------------------------------------------------------- |
+| `pnpm typecheck`              | One root `tsc --noEmit` over `apps/`, `packages/`, `services/` |
+| `pnpm lint` / `pnpm lint:fix` | ESLint over all `.ts` files                                    |
+| `pnpm test`                   | Vitest unit tests                                              |
+| `pnpm build`                  | Recursive per-package build via each `tsconfig.build.json`     |
+| `pnpm clean`                  | Delete `dist/` and `coverage/`                                 |
+| `pnpm dev`                    | `tsx watch` entry point, loads `.env` if present               |
 
 Run one test file with `pnpm exec vitest run <path>`; add `-t <name>` to filter.
 
@@ -112,8 +112,8 @@ the service packages have no workspace dependencies yet.
   destination stream is supplied and `NODE_ENV=development`. Do not enable it
   in tests or production.
 - Never log tokens or point a local `.env` at the production token.
-- `.devcontainer/mine/` is local-only and excluded via `.git/info/exclude`.
-  Never commit it.
+- Keep all commit messages to 5 or fewer words, never write a lengthy description.
+- Never run commit or push commands yourself.
 
 ## Commits and change discipline
 
